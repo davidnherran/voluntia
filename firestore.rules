@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// VOLUNTIA — Firestore security rules.
+// Privacy-first: PII (name, phone, exact address, raw narrative) NEVER lives in Firestore — it stays
+// on-device (Room). Only minimized, non-identifying case data is synced here. These rules enforce
+// authentication, ownership, and least-privilege reads for volunteers.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() { return request.auth != null; }
+    function isSelf(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function incomingOwner() { return isSignedIn() && request.resource.data.ownerUid == request.auth.uid; }
+    function existingOwner() { return isSignedIn() && resource.data.ownerUid == request.auth.uid; }
+
+    // A user's own profile document.
+    match /users/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // Volunteer public-ish profile (NO PII: role label, skills, impact stats, coarse city only).
+    match /volunteers/{uid} {
+      allow read: if isSignedIn();            // needed for matching/discovery
+      allow create, update: if isSelf(uid);
+      allow delete: if false;
+      // Derived, tamper-sensitive collections are written by functions (admin) only.
+      match /{sub=**} { allow read: if isSelf(uid); allow write: if false; }
+    }
+
+    // Recovery cases — minimized, non-identifying. Owner = seekerUid.
+    match /cases/{caseId} {
+      allow read: if isSignedIn();            // discovery of needs; no PII stored here
+      allow create: if isSignedIn() && request.resource.data.seekerUid == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.seekerUid == request.auth.uid;
+
+      // Structured needs / plan actions — non-PII. Readable by any signed-in user; writable by owner.
+      match /needs/{needId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.seekerUid == request.auth.uid;
+      }
+      match /actions/{actionId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.seekerUid == request.auth.uid;
+      }
+    }
+
+    // Missions — a volunteer's commitment to an action. Owner = volunteerUid; case owner can read.
+    match /missions/{missionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.volunteerUid == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.volunteerUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Donated material resources — non-PII (owner display name is a first name only).
+    match /resources/{resourceId} {
+      allow read: if isSignedIn();
+      allow create: if incomingOwner();
+      allow update, delete: if existingOwner();
+    }
+
+    // Public, non-identifying case signals for discovery / mesh replication.
+    match /signals/{code} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.resource.data.originUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // AI recommendations are written by Cloud Functions (Admin SDK bypasses rules). Clients read only.
+    match /recommendations/{recId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Audit logs: server-only. No client access.
+    match /auditLogs/{id} {
+      allow read, write: if false;
+    }
+  }
+}

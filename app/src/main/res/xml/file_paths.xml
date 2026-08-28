@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Generated share images live in the app cache and are exposed read-only via FileProvider. -->
+    <cache-path name="shared" path="shared/" />
+    <!-- Live camera captures (seeker evidence) written by the camera app via FileProvider. -->
+    <files-path name="captures" path="captures/" />
+</paths>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light base theme. The dark variant lives in values-night/themes.xml, so the window
+         background follows system dark mode. Status-bar icon appearance is then set dynamically
+         from the user's theme preference in MainActivity. -->
+    <style name="Theme.VOLUNTIA" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/rise_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Branded splash (androidx core-splashscreen): the VOLUNTIA logo mark on white. -->
+    <style name="Theme.VOLUNTIA.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.VOLUNTIA</item>
+    </style>
+</resources>

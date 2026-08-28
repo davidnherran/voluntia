@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// VOLUNTIA — Storage rules for evidence media. Evidence lives under evidence/{uid}/... and is
+// readable/writable only by its uploader. Media is NOT propagated over the mesh and is size-limited.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() { return request.auth != null; }
+
+    match /evidence/{uid}/{allPaths=**} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isSignedIn() && request.auth.uid == uid
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Public recovery-pass assets (non-identifying), if ever generated server-side.
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

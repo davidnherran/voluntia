@@ -1,0 +1,72 @@
+# ============================================================
+#  Secrets, credentials, API keys & tokens — NEVER commit
+#  (repo will be made public)
+# ============================================================
+
+# Env files (keep only .env.example)
+.env
+.env.*
+!.env.example
+*.env
+
+# Generic secret / credential files
+*secret*
+*secrets*
+*credential*
+*credentials*
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.cer
+*.der
+*token*
+*apikey*
+*api_key*
+*api-key*
+*.private
+id_rsa
+id_dsa
+*.ppk
+
+# Google / Firebase service accounts & config with keys
+*adminsdk*.json
+*-adminsdk-*.json
+voluntia-firebase-adminsdk-*.json
+service-account*.json
+serviceAccount*.json
+gcloud-*.json
+google-application-credentials*.json
+app/google-services.json
+google-services.json
+GoogleService-Info.plist
+firebase.config.js
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+.runtimeconfig.json
+
+# Android signing
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+release.keystore
+debug.keystore
+
+# ============================================================
+#  Build / tooling
+# ============================================================
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+functions/node_modules/
+node_modules/
+*.apk
+*.aab
